@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <PackageId>HbDragon.Proto</PackageId>
+    <Version>0.0.0</Version>
+    <Authors>team-hb-dragon</Authors>
+    <Description>hb-dragon protobuf generated code</Description>
+    <RepositoryUrl>https://github.com/team-hb-dragon/hb-dragon-proto</RepositoryUrl>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Google.Protobuf" Version="3.28.3" />
+    <PackageReference Include="Grpc.Core.Api" Version="2.63.0" />
+  </ItemGroup>
+
+</Project>

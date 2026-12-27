@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lint-and-breaking:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Latest release tag
+        id: tags
+        run: echo "latest=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' 2>/dev/null || true)" >> "$GITHUB_OUTPUT"
+
+      - uses: bufbuild/buf-action@v1
+        with:
+          lint: true
+          breaking: ${{ steps.tags.outputs.latest != '' }}
+          breaking_against: ${{ steps.tags.outputs.latest != '' && format('.git#tag={0}', steps.tags.outputs.latest) || '' }}
+
+  build-java:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: bufbuild/buf-action@v1
+        with:
+          setup_only: true
+
+      - run: buf generate
+
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.14'
+
+      - run: gradle build
+        working-directory: java
+
+  build-csharp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: bufbuild/buf-action@v1
+        with:
+          setup_only: true
+
+      - run: buf generate
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - run: dotnet build csharp/HbDragon.Proto.csproj

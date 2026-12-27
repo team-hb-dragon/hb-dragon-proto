@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+
+# buf generated
+csharp/Generated/
+java/src/
+
+# build
+java/build/
+java/.gradle/
+java/.kotlin/
+csharp/bin/
+csharp/obj/
