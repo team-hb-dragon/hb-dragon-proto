@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package hbdragon.common.v1;
+
+import "google/protobuf/descriptor.proto";
+
+option csharp_namespace = "HbDragon.Proto.Common.V1";
+option java_multiple_files = true;
+option java_outer_classname = "ErrorOptionsProto";
+option java_package = "com.hbdragon.proto.common.v1";
+
+enum GrpcStatus {
+  GRPC_STATUS_UNSPECIFIED = 0;
+  GRPC_STATUS_INVALID_ARGUMENT = 3;
+  GRPC_STATUS_NOT_FOUND = 5;
+  GRPC_STATUS_ALREADY_EXISTS = 6;
+  GRPC_STATUS_PERMISSION_DENIED = 7;
+  GRPC_STATUS_RESOURCE_EXHAUSTED = 8;
+  GRPC_STATUS_FAILED_PRECONDITION = 9;
+  GRPC_STATUS_ABORTED = 10;
+  GRPC_STATUS_UNIMPLEMENTED = 12;
+  GRPC_STATUS_INTERNAL = 13;
+  GRPC_STATUS_UNAVAILABLE = 14;
+  GRPC_STATUS_UNAUTHENTICATED = 16;
+}
+
+extend google.protobuf.EnumValueOptions {
+  GrpcStatus grpc_status = 50000;
+}

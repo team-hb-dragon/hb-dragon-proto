@@ -14,13 +14,30 @@ proto/hbdragon/{service}/v1/*.proto
 | java_package | `com.hbdragon.proto.{service}.v1` |
 | csharp_namespace | `HbDragon.Proto.{Service}.V1` |
 
-## ErrorCode 범위
+## 규칙
 
-| 범위 | 대상 |
+| 항목 | 규칙 |
 |---|---|
-| 1 ~ 9999 | 공통 |
-| 10000 ~ 19999 | lobby |
-| 20000 ~ 29999 | realtime |
+| package | `hbdragon.<service>.v1`. service = 도메인 단위 (`AuthService` · `ManifestService`), 파일 = 도메인당 1개 |
+| common | 2개 이상 서비스가 쓰는 타입만 (`ErrorCode` · `ErrorDetail`) |
+| 이름 | 요청 · 응답 = `<Rpc>Request` · `<Rpc>Response`. 시각 = `int64 *_unix_ms`. 단위 · 의미는 이름으로 |
+| 주석 | 금지 (public 리포). 설명이 필요하면 이 README |
+| 확장 | 늘어날 선택지 = `oneof` 로 미리 감쌈 (기존 필드를 나중에 oneof 로 옮기면 breaking) |
+| 호환 | 필드 · enum 값 삭제 = `reserved`. 번호 · 타입 변경 금지. 구버전 앱이 부르는 RPC 삭제 금지 |
+| 공개 시점 | 미공개 콘텐츠 메시지 = 출시 직전 추가 |
+| 서버 내부 | 관리자 · 서버 간 RPC · 키 · 내부 주소 금지 |
+
+## ErrorCode
+
+- 코드마다 `grpc_status` 옵션 필수 (서버가 읽어 gRPC status 로 변환)
+- 범위 = 발생 위치 기준 가장 좁은 곳. 서비스 안 도메인당 100 대역
+
+| 범위 | 대상 | 도메인 대역 |
+|---|---|---|
+| 1 ~ 9999 | 공통 (인터셉터 · 토큰 · 공통 검증 · 내부) | — |
+| 10000 ~ 19999 | lobby | auth `10000` · session `10100` · manifest `10200` · player `10300` |
+| 20000 ~ 29999 | realtime | (할당 시 추가) |
+| 30000 ~ 39999 | battle | (할당 시 추가) |
 
 ## 클라 메타데이터 헤더
 
