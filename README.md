@@ -29,12 +29,12 @@ proto/hbdragon/{service}/v1/*.proto
 
 ## ErrorCode
 
-- 코드마다 `grpc_status` 옵션 필수 (서버가 읽어 gRPC status 로 변환)
+- gRPC status = 전송 계층 그대로 사용 (재정의 · 중복 코드 금지). `ErrorCode` = status 만으로 클라 행동을 정할 수 없는 애플리케이션 사유만
 - 범위 = 발생 위치 기준 가장 좁은 곳. 서비스 안 도메인당 100 대역
 
 | 범위 | 대상 | 도메인 대역 |
 |---|---|---|
-| 1 ~ 9999 | 공통 (인터셉터 · 토큰 · 공통 검증 · 내부) | — |
+| 1 ~ 9999 | 공통 (인증 · 세션 · 앱 버전) | — |
 | 10000 ~ 19999 | lobby | auth `10000` · session `10100` · manifest `10200` · player `10300` |
 | 20000 ~ 29999 | realtime | (할당 시 추가) |
 | 30000 ~ 39999 | battle | (할당 시 추가) |
@@ -47,18 +47,31 @@ proto/hbdragon/{service}/v1/*.proto
 | `x-df-app-version` | `1.0.0` |
 | `x-df-platform` | `ios` · `android` · `editor` |
 
-## 에러
+## 에러 처리 (클라)
 
-- gRPC status + trailer `x-df-error-bin` = `hbdragon.common.v1.ErrorDetail` 직렬화
-- `TOKEN_EXPIRED` = `Refresh` 후 재시도. `UNAUTHENTICATED` · `REFRESH_TOKEN_INVALID` · `SESSION_REPLACED` = 재로그인
+| 응답 | 의미 | 클라 처리 |
+|---|---|---|
+| trailer `x-df-error-bin` 있음 | 애플리케이션 에러 (`ErrorDetail`) | `code` 로 분기 (status 무관). `message` = 로그용, 표시 금지 |
+| `UNAUTHENTICATED` (detail 없음) | 토큰 없음 · 무효 · 세션 만료 | 재로그인 (게스트 = 저장된 키로 자동) |
+| `UNAUTHENTICATED` + `TOKEN_EXPIRED` | access 만료 | `Refresh` 후 재시도 |
+| `SESSION_REPLACED` (인증 RPC · `Refresh` 공통) | 다른 기기 로그인 | 안내 후 타이틀. 자동 재로그인 금지 (기기 간 핑퐁). 사용자가 직접 로그인할 때만 재로그인 |
+| `REFRESH_TOKEN_INVALID` (`Refresh`) | 세션 만료 · 탈취 의심 폐기 · 위조 | 재로그인 (게스트 = 저장된 키로 자동) |
+| `FAILED_PRECONDITION` + `APP_VERSION_OUTDATED` | 최소 버전 미만 | 스토어 이동 |
+| `INVALID_ARGUMENT` | 요청 형식 오류 (클라 버그) | 로그 · 재시도 X |
+| `RESOURCE_EXHAUSTED` | 요청 한도 초과 | 백오프 후 재시도 |
+| `UNAVAILABLE` · `DEADLINE_EXCEEDED` | 네트워크 · 서버 일시 장애 | 지수 백오프 재시도 |
+| `INTERNAL` · 그 외 | 서버 오류 | 공통 오류 안내 |
 
 ## 인증 흐름
 
 1. `GetClientManifest` → `update_required` 면 스토어 이동
-2. 게스트 키 없음 → `GetLoginNonce` → `SHA-256("{nonce}:{counter}")` 앞 `pow_difficulty` 비트가 0 인 `counter` 탐색 → `CreateGuest` → `guest_key` 를 Keychain / Keystore 저장. nonce = 1회용 (실패해도 소비)
-3. `Login(guest_key)` → `TokenPair`
-4. access 만료 (`TOKEN_EXPIRED`) → `Refresh`. 이전 refresh 는 30초 유예 후 무효
-5. 소셜 (예정): ID 토큰 요청 nonce = Google 은 `GetLoginNonce` 값 그대로, Apple 은 그 값의 SHA-256 hex. 미구현 동안 `AUTH_PROVIDER_UNAVAILABLE`
+2. 게스트 키 없음 → `GetLoginNonce` → `SHA-256("{nonce}:{counter}")` 앞 `pow_difficulty` 비트가 0 인 `counter` 탐색 → `CreateGuest` → `guest_key` 즉시 저장 + `success` (로그인 완료, `created = true`) 사용. nonce = 1회용 (실패해도 소비)
+   - `CreateGuest` 실패 (`UNAVAILABLE` · `DEADLINE_EXCEEDED` 포함) = 같은 요청 재전송 금지 (nonce 소비 → `INVALID_PROOF_OF_WORK`). `GetLoginNonce` 부터 다시
+   - 저장소 = iOS Keychain `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` (iCloud 동기화 · 백업 복원 X) · Android Keystore 암호화. 키 = 계정 자체 (유출 = 탈취)
+3. 다음 실행 → `Login(guest_key)` → `TokenPair`
+4. access 만료 (`TOKEN_EXPIRED`) → `Refresh`. 이전 refresh 는 30초 유예 후 무효. 세션 = 7일 미사용 또는 로그인 후 30일 경과 시 만료 → 재로그인
+5. 인증이 필요한 모든 RPC · `Refresh` = 세션 확인. 다른 기기 로그인 시 기존 기기 = `SESSION_REPLACED` (백그라운드 복귀 = `TOKEN_EXPIRED` → `Refresh` 에서 받음)
+6. 소셜 (예정): ID 토큰 요청 nonce = Google 은 `GetLoginNonce` 값 그대로, Apple 은 그 값의 SHA-256 hex. 미구현 동안 `AUTH_PROVIDER_UNAVAILABLE`
 
 ## 로컬 생성
 

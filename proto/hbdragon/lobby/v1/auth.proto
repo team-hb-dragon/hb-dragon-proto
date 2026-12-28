@@ -29,6 +29,7 @@ message CreateGuestRequest {
 
 message CreateGuestResponse {
   string guest_key = 1;
+  LoginSuccess success = 2;
 }
 
 message LoginRequest {
