@@ -1,0 +1,74 @@
+syntax = "proto3";
+
+package hbdragon.lobby.v1;
+
+option csharp_namespace = "HbDragon.Proto.Lobby.V1";
+option java_multiple_files = true;
+option java_outer_classname = "AuthProto";
+option java_package = "com.hbdragon.proto.lobby.v1";
+
+service AuthService {
+  rpc GetLoginNonce(GetLoginNonceRequest) returns (GetLoginNonceResponse);
+  rpc CreateGuest(CreateGuestRequest) returns (CreateGuestResponse);
+  rpc Login(LoginRequest) returns (LoginResponse);
+  rpc Refresh(RefreshRequest) returns (RefreshResponse);
+}
+
+message GetLoginNonceRequest {}
+
+message GetLoginNonceResponse {
+  string nonce = 1;
+  int64 expires_at_unix_ms = 2;
+  int32 pow_difficulty = 3;
+}
+
+message CreateGuestRequest {
+  string nonce = 1;
+  int64 counter = 2;
+}
+
+message CreateGuestResponse {
+  string guest_key = 1;
+}
+
+message LoginRequest {
+  oneof credential {
+    string guest_key = 1;
+    SocialCredential social = 2;
+  }
+}
+
+message SocialCredential {
+  oneof credential {
+    string google_id_token = 1;
+    string apple_identity_token = 2;
+  }
+}
+
+message LoginResponse {
+  oneof result {
+    LoginSuccess success = 1;
+  }
+}
+
+message LoginSuccess {
+  int64 player_id = 1;
+  bool created = 2;
+  TokenPair tokens = 3;
+  int64 server_time_unix_ms = 4;
+}
+
+message TokenPair {
+  string access_token = 1;
+  int64 access_expires_at_unix_ms = 2;
+  string refresh_token = 3;
+  int64 refresh_expires_at_unix_ms = 4;
+}
+
+message RefreshRequest {
+  string refresh_token = 1;
+}
+
+message RefreshResponse {
+  TokenPair tokens = 1;
+}
