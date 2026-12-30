@@ -46,6 +46,7 @@ proto/hbdragon/{service}/v1/*.proto
 | `authorization` | `Bearer <access_token>`. `AuthService` · `ManifestService` 외 전부 |
 | `x-df-app-version` | `1.0.0` |
 | `x-df-platform` | `ios` · `android` · `editor` |
+| `x-df-proto-version` | 이 패키지 버전 `0.4.0`. 선택 (형식 오류 = `INVALID_ARGUMENT`), `SavePlayer` 필수 |
 
 ## 에러 처리 (클라)
 

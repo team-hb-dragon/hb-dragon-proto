@@ -1,0 +1,222 @@
+syntax = "proto3";
+
+package hbdragon.lobby.v1;
+
+option csharp_namespace = "HbDragon.Proto.Lobby.V1";
+option java_multiple_files = true;
+option java_outer_classname = "PlayerProto";
+option java_package = "com.hbdragon.proto.lobby.v1";
+
+service PlayerService {
+  rpc LoadPlayer(LoadPlayerRequest) returns (LoadPlayerResponse);
+  rpc SavePlayer(SavePlayerRequest) returns (SavePlayerResponse);
+  rpc AdvanceStage(AdvanceStageRequest) returns (AdvanceStageResponse);
+}
+
+enum SectionType {
+  SECTION_TYPE_UNSPECIFIED = 0;
+  SECTION_TYPE_GROWTH = 1;
+  SECTION_TYPE_SWORD = 2;
+  SECTION_TYPE_SKILL = 3;
+  SECTION_TYPE_ITEMS = 4;
+  SECTION_TYPE_LOADOUT = 5;
+  SECTION_TYPE_ASSETS = 6;
+  SECTION_TYPE_PROGRESS = 7;
+  SECTION_TYPE_SETTINGS = 8;
+  SECTION_TYPE_TUTORIAL = 9;
+  SECTION_TYPE_OPTION = 10;
+  SECTION_TYPE_STAGE = 11;
+}
+
+enum StageAction {
+  STAGE_ACTION_UNSPECIFIED = 0;
+  STAGE_ACTION_CLEAR_FLOOR = 1;
+  STAGE_ACTION_CLEAR_BOSS = 2;
+  STAGE_ACTION_NEXT_CHAPTER = 3;
+}
+
+enum Encoding {
+  ENCODING_UNSPECIFIED = 0;
+  ENCODING_NONE = 1;
+  ENCODING_GZIP = 2;
+}
+
+message SectionData {
+  SectionType type = 1;
+  Encoding encoding = 2;
+  bytes data = 3;
+  int64 version = 4;
+}
+
+message SectionVersion {
+  SectionType type = 1;
+  int64 version = 2;
+}
+
+message SaveConfig {
+  int32 debounce_ms = 1;
+  int32 idle_interval_ms = 2;
+  int32 min_interval_ms = 3;
+  int32 compress_min_bytes = 4;
+  int32 offline_grace_ms = 5;
+}
+
+message GrowthSection {
+  double atk = 1;
+  double hp = 2;
+  double def = 3;
+  double crit = 4;
+  int32 dragon_level = 5;
+}
+
+message SwordSection {
+  repeated Sword swords = 1;
+}
+
+message Sword {
+  int32 id = 1;
+  double mastery = 2;
+  int32 opened_level = 3;
+}
+
+message SkillSection {
+  repeated Skill skills = 1;
+}
+
+message Skill {
+  int32 id = 1;
+  int32 level = 2;
+}
+
+message ItemsSection {
+  repeated Item items = 1;
+  repeated int32 costumes = 2;
+}
+
+message Item {
+  int32 id = 1;
+  int32 count = 2;
+  int32 level = 3;
+}
+
+message LoadoutSection {
+  repeated LoadoutSlot slots = 1;
+}
+
+message LoadoutSlot {
+  string slot = 1;
+  int32 item_id = 2;
+}
+
+message AssetsSection {
+  repeated Currency currencies = 1;
+}
+
+message Currency {
+  int32 type = 1;
+  double amount = 2;
+  double earned = 3;
+  double spent = 4;
+}
+
+message ProgressSection {
+  int32 floor = 1;
+  int32 kills = 2;
+  int64 total_kills = 3;
+  int32 duels = 4;
+  repeated int32 encounters = 5;
+  bool has_manual = 6;
+  bool rock_broken = 7;
+  bool duel_called = 8;
+  int32 intro_chapter = 9;
+  int32 story_floor = 10;
+  int32 challenge_call = 11;
+  int32 boss_tries = 12;
+  float last_boss_power = 13;
+  float last_duel_power = 14;
+  float day_time = 15;
+  Merchant merchant = 16;
+  Escort escort = 17;
+}
+
+message Merchant {
+  bool met = 1;
+  bool opened = 2;
+  int32 day = 3;
+  int32 count = 4;
+  int32 visits = 5;
+  float wait = 6;
+  float stay = 7;
+  float incense = 8;
+  repeated int32 goods = 9;
+  int32 sold = 10;
+}
+
+message Escort {
+  int32 cleared = 1;
+  int32 day = 2;
+  int32 count = 3;
+}
+
+message SettingsSection {
+  map<string, string> values = 1;
+}
+
+message TutorialSection {
+  repeated string finished_ids = 1;
+}
+
+message OptionSection {
+  bool day_push_on = 1;
+  bool night_push_on = 2;
+  bool terms_agreement = 3;
+  bool in_app_review = 4;
+}
+
+message StageSection {
+  int32 chapter = 1;
+  int32 best_floor = 2;
+  bool chapter_clear = 3;
+}
+
+message LoadPlayerRequest {
+  int64 gen = 1;
+  repeated SectionVersion cached = 2;
+}
+
+message LoadPlayerResponse {
+  int64 gen = 1;
+  repeated SectionData sections = 2;
+  int64 next_seq = 3;
+  SaveConfig save_config = 4;
+  int64 server_time_unix_ms = 5;
+  int64 last_saved_at_unix_ms = 6;
+}
+
+message SavePlayerRequest {
+  int64 gen = 1;
+  int64 seq = 2;
+  repeated SectionData sections = 3;
+}
+
+message SavePlayerResponse {
+  int64 next_seq = 1;
+  repeated SectionVersion versions = 2;
+  SaveConfig save_config = 3;
+  int64 server_time_unix_ms = 4;
+}
+
+message AdvanceStageRequest {
+  int64 gen = 1;
+  int64 seq = 2;
+  StageAction action = 3;
+  int32 chapter = 4;
+  int32 floor = 5;
+}
+
+message AdvanceStageResponse {
+  int64 next_seq = 1;
+  StageSection stage = 2;
+  int64 version = 3;
+  int64 server_time_unix_ms = 4;
+}
