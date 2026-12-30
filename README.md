@@ -46,7 +46,7 @@ proto/hbdragon/{service}/v1/*.proto
 | `authorization` | `Bearer <access_token>`. `AuthService` · `ManifestService` 외 전부 |
 | `x-df-app-version` | `1.0.0` |
 | `x-df-platform` | `ios` · `android` · `editor` |
-| `x-df-proto-version` | 이 패키지 버전 `0.4.0`. 선택 (형식 오류 = `INVALID_ARGUMENT`), `SavePlayer` 필수 |
+| `x-df-proto-version` | 이 패키지 버전 `0.5.0`. 선택 (형식 오류 = `INVALID_ARGUMENT`), `SavePlayer` 필수 |
 
 ## 에러 처리 (클라)
 
@@ -65,7 +65,7 @@ proto/hbdragon/{service}/v1/*.proto
 
 ## 인증 흐름
 
-1. `GetClientManifest` → `update_required` 면 스토어 이동
+1. `GetClientManifest` → `update_required` 면 스토어 이동. `assets` 있음 = 원격 번들 위치 (`base_url` + `entry` = 진입 카탈로그), 없음 = 이 앱 버전에 배포된 원격 번들 없음 (앱 내장분만)
 2. 게스트 키 없음 → `GetLoginNonce` → `SHA-256("{nonce}:{counter}")` 앞 `pow_difficulty` 비트가 0 인 `counter` 탐색 → `CreateGuest` → `guest_key` 즉시 저장 + `success` (로그인 완료, `created = true`) 사용. nonce = 1회용 (실패해도 소비)
    - `CreateGuest` 실패 (`UNAVAILABLE` · `DEADLINE_EXCEEDED` 포함) = 같은 요청 재전송 금지 (nonce 소비 → `INVALID_PROOF_OF_WORK`). `GetLoginNonce` 부터 다시
    - 저장소 = iOS Keychain `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` (iCloud 동기화 · 백업 복원 X) · Android Keystore 암호화. 키 = 계정 자체 (유출 = 탈취)

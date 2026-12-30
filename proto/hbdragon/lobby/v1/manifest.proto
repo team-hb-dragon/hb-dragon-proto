@@ -16,4 +16,10 @@ message GetClientManifestRequest {}
 message GetClientManifestResponse {
   bool update_required = 1;
   int64 server_time_unix_ms = 2;
+  ClientAssets assets = 3;
+}
+
+message ClientAssets {
+  string base_url = 1;
+  string entry = 2;
 }
