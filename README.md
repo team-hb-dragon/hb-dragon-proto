@@ -35,7 +35,7 @@ proto/hbdragon/{service}/v1/*.proto
 | 범위 | 대상 | 도메인 대역 |
 |---|---|---|
 | 1 ~ 9999 | 공통 (인증 · 세션 · 앱 버전) | — |
-| 10000 ~ 19999 | lobby | auth `10000` · session `10100` · manifest `10200` · player `10300` · mail `10400` |
+| 10000 ~ 19999 | lobby | auth `10000` · session `10100` · manifest `10200` · player `10300` · mail `10400` · world `10500` (예약, 코드 없음) |
 | 20000 ~ 29999 | realtime | (할당 시 추가) |
 | 30000 ~ 39999 | battle | (할당 시 추가) |
 
@@ -43,10 +43,10 @@ proto/hbdragon/{service}/v1/*.proto
 
 | 헤더 | 값 |
 |---|---|
-| `authorization` | `Bearer <access_token>`. `AuthService` · `ManifestService` 외 전부 (`RealtimeService` 포함) |
+| `authorization` | `Bearer <access_token>`. `AuthService` · `ManifestService` · `WorldService` 외 전부 (`RealtimeService` 포함) |
 | `x-df-app-version` | `1.0.0` |
 | `x-df-platform` | `ios` · `android` · `editor` |
-| `x-df-proto-version` | 이 패키지 버전 `0.6.0`. 선택 (형식 오류 = `INVALID_ARGUMENT`), `SavePlayer` 필수. `RealtimeService` = 버전 강제 없음 |
+| `x-df-proto-version` | 이 패키지 버전 `0.7.0`. 선택 (형식 오류 = `INVALID_ARGUMENT`), `SavePlayer` 필수, `CreateGuest` 필수 (없음 · 0.7.0 미만 = `FAILED_PRECONDITION` + `APP_VERSION_OUTDATED`). `RealtimeService` = 버전 강제 없음 |
 
 ## 에러 처리 (클라)
 
@@ -66,7 +66,8 @@ proto/hbdragon/{service}/v1/*.proto
 ## 인증 흐름
 
 1. `GetClientManifest` → `update_required` 면 스토어 이동. `assets` 있음 = 원격 번들 위치 (`base_url` + `entry` = 진입 카탈로그), 없음 = 이 앱 버전에 배포된 원격 번들 없음 (앱 내장분만)
-2. 게스트 키 없음 → `GetLoginNonce` → `SHA-256("{nonce}:{counter}")` 앞 `pow_difficulty` 비트가 0 인 `counter` 탐색 → `CreateGuest` → `guest_key` 즉시 저장 + `success` (로그인 완료, `created = true`) 사용. nonce = 1회용 (실패해도 소비)
+2. 게스트 키 없음 → `ListWorlds(country_code)` (게스트 키 없을 때만. 실패해도 계속, `recommended_world_id` 없이 진행) → `GetLoginNonce` → `SHA-256("{nonce}:{counter}")` 앞 `pow_difficulty` 비트가 0 인 `counter` 탐색 → `CreateGuest(placement)` → `guest_key` 즉시 저장 + `success` (로그인 완료, `created = true`) 사용. nonce = 1회용 (실패해도 소비)
+   - `placement` = `country_code` (OS locale region, 못 얻으면 빈 값) + `recommended_world_id` ≠ 0 이면 `preferred_world_id`. 없음 = 국가 없음 · 자동 배정. 월드 사유 실패 없음
    - `CreateGuest` 실패 (`UNAVAILABLE` · `DEADLINE_EXCEEDED` 포함) = 같은 요청 재전송 금지 (nonce 소비 → `INVALID_PROOF_OF_WORK`). `GetLoginNonce` 부터 다시
    - 저장소 = iOS Keychain `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` (iCloud 동기화 · 백업 복원 X) · Android Keystore 암호화. 키 = 계정 자체 (유출 = 탈취)
 3. 다음 실행 → `Login(guest_key)` → `TokenPair`

@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package hbdragon.lobby.v1;
 
+import "hbdragon/lobby/v1/world.proto";
+
 option csharp_namespace = "HbDragon.Proto.Lobby.V1";
 option java_multiple_files = true;
 option java_outer_classname = "AuthProto";
@@ -25,6 +27,7 @@ message GetLoginNonceResponse {
 message CreateGuestRequest {
   string nonce = 1;
   int64 counter = 2;
+  PlayerPlacement placement = 3;
 }
 
 message CreateGuestResponse {
@@ -57,6 +60,7 @@ message LoginSuccess {
   bool created = 2;
   TokenPair tokens = 3;
   int64 server_time_unix_ms = 4;
+  World world = 5;
 }
 
 message TokenPair {

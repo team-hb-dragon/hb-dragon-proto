@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+package hbdragon.lobby.v1;
+
+option csharp_namespace = "HbDragon.Proto.Lobby.V1";
+option java_multiple_files = true;
+option java_outer_classname = "WorldProto";
+option java_package = "com.hbdragon.proto.lobby.v1";
+
+service WorldService {
+  rpc ListWorlds(ListWorldsRequest) returns (ListWorldsResponse);
+}
+
+message ListWorldsRequest {
+  string country_code = 1;
+}
+
+message ListWorldsResponse {
+  repeated WorldOption worlds = 1;
+  int32 recommended_world_id = 2;
+}
+
+message WorldOption {
+  World world = 1;
+  WorldAvailability availability = 2;
+}
+
+enum WorldAvailability {
+  WORLD_AVAILABILITY_UNSPECIFIED = 0;
+  WORLD_AVAILABILITY_SELECTABLE = 1;
+  WORLD_AVAILABILITY_UNAVAILABLE = 2;
+}
+
+message World {
+  int32 world_id = 1;
+  string group_code = 2;
+  int32 number = 3;
+}
+
+message PlayerPlacement {
+  string country_code = 1;
+  oneof world {
+    int32 preferred_world_id = 2;
+  }
+}
