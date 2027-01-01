@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package hbdragon.lobby.v1;
 
+import "hbdragon/lobby/v1/reward.proto";
+
 option csharp_namespace = "HbDragon.Proto.Lobby.V1";
 option java_multiple_files = true;
 option java_outer_classname = "PlayerProto";
@@ -26,6 +28,7 @@ enum SectionType {
   SECTION_TYPE_TUTORIAL = 9;
   SECTION_TYPE_OPTION = 10;
   SECTION_TYPE_STAGE = 11;
+  SECTION_TYPE_INBOX = 12;
 }
 
 enum StageAction {
@@ -179,6 +182,22 @@ message StageSection {
   bool chapter_clear = 3;
 }
 
+message InboxSection {
+  repeated InboxGrant grants = 1;
+  repeated AckedGrant acked = 2;
+}
+
+message InboxGrant {
+  string id = 1;
+  repeated Reward rewards = 2;
+  int64 expires_at_unix_ms = 3;
+}
+
+message AckedGrant {
+  string id = 1;
+  int64 expires_at_unix_ms = 2;
+}
+
 message LoadPlayerRequest {
   int64 gen = 1;
   repeated SectionVersion cached = 2;
@@ -197,6 +216,7 @@ message SavePlayerRequest {
   int64 gen = 1;
   int64 seq = 2;
   repeated SectionData sections = 3;
+  repeated string ack_grant_ids = 4;
 }
 
 message SavePlayerResponse {

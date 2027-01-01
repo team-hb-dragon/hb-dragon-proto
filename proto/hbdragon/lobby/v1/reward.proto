@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package hbdragon.lobby.v1;
+
+option csharp_namespace = "HbDragon.Proto.Lobby.V1";
+option java_multiple_files = true;
+option java_outer_classname = "RewardProto";
+option java_package = "com.hbdragon.proto.lobby.v1";
+
+message Reward {
+  oneof kind {
+    CurrencyReward currency = 1;
+    ItemReward item = 2;
+  }
+}
+
+message CurrencyReward {
+  int32 type = 1;
+  double amount = 2;
+}
+
+message ItemReward {
+  int32 id = 1;
+  int32 count = 2;
+}

@@ -1,0 +1,90 @@
+syntax = "proto3";
+
+package hbdragon.lobby.v1;
+
+import "hbdragon/lobby/v1/player.proto";
+import "hbdragon/lobby/v1/reward.proto";
+
+option csharp_namespace = "HbDragon.Proto.Lobby.V1";
+option java_multiple_files = true;
+option java_outer_classname = "MailProto";
+option java_package = "com.hbdragon.proto.lobby.v1";
+
+service MailService {
+  rpc GetMailbox(GetMailboxRequest) returns (GetMailboxResponse);
+  rpc ReadMail(ReadMailRequest) returns (ReadMailResponse);
+  rpc ClaimMail(ClaimMailRequest) returns (ClaimMailResponse);
+}
+
+enum ClaimStatus {
+  CLAIM_STATUS_UNSPECIFIED = 0;
+  CLAIM_STATUS_CLAIMED = 1;
+  CLAIM_STATUS_ALREADY_CLAIMED = 2;
+  CLAIM_STATUS_NOT_FOUND = 3;
+  CLAIM_STATUS_INBOX_FULL = 4;
+}
+
+message MailSummary {
+  int64 mail_id = 1;
+  string title = 2;
+  repeated Reward rewards = 3;
+  bool read = 4;
+  int64 arrived_at_unix_ms = 5;
+  int64 expires_at_unix_ms = 6;
+}
+
+message MailDetail {
+  int64 mail_id = 1;
+  string title = 2;
+  repeated Reward rewards = 3;
+  bool read = 4;
+  int64 arrived_at_unix_ms = 5;
+  int64 expires_at_unix_ms = 6;
+  string body = 7;
+}
+
+message MailIds {
+  repeated int64 mail_ids = 1;
+}
+
+message ClaimAll {}
+
+message ClaimResult {
+  int64 mail_id = 1;
+  ClaimStatus status = 2;
+}
+
+message GetMailboxRequest {
+  int64 cursor = 1;
+  string language = 2;
+}
+
+message GetMailboxResponse {
+  repeated MailSummary mails = 1;
+  int64 next_cursor = 2;
+  int32 unread_count = 3;
+  int32 claimable_count = 4;
+  int64 server_time_unix_ms = 5;
+}
+
+message ReadMailRequest {
+  int64 mail_id = 1;
+  string language = 2;
+}
+
+message ReadMailResponse {
+  MailDetail mail = 1;
+}
+
+message ClaimMailRequest {
+  oneof target {
+    MailIds ids = 1;
+    ClaimAll all = 2;
+  }
+}
+
+message ClaimMailResponse {
+  repeated ClaimResult results = 1;
+  SectionData inbox = 2;
+  bool has_more = 3;
+}
