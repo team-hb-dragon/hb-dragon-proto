@@ -46,7 +46,7 @@ proto/hbdragon/{service}/v1/*.proto
 | `authorization` | `Bearer <access_token>`. `AuthService` · `ManifestService` · `WorldService` 외 전부 (`RealtimeService` 포함) |
 | `x-df-app-version` | `1.0.0` |
 | `x-df-platform` | `ios` · `android` · `editor` |
-| `x-df-proto-version` | 이 패키지 버전 `0.7.0`. 선택 (형식 오류 = `INVALID_ARGUMENT`), `SavePlayer` 필수, `CreateGuest` 필수 (없음 · 0.7.0 미만 = `FAILED_PRECONDITION` + `APP_VERSION_OUTDATED`). `RealtimeService` = 버전 강제 없음 |
+| `x-df-proto-version` | 이 패키지 버전 `0.8.0`. 선택 (형식 오류 = `INVALID_ARGUMENT`), `SavePlayer` 필수, `CreateGuest` 필수 (없음 · 0.7.0 미만 = `FAILED_PRECONDITION` + `APP_VERSION_OUTDATED`). `RealtimeService` = 버전 강제 없음 |
 
 ## 에러 처리 (클라)
 
@@ -71,6 +71,7 @@ proto/hbdragon/{service}/v1/*.proto
    - `CreateGuest` 실패 (`UNAVAILABLE` · `DEADLINE_EXCEEDED` 포함) = 같은 요청 재전송 금지 (nonce 소비 → `INVALID_PROOF_OF_WORK`). `GetLoginNonce` 부터 다시
    - 저장소 = iOS Keychain `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` (iCloud 동기화 · 백업 복원 X) · Android Keystore 암호화. 키 = 계정 자체 (유출 = 탈취)
 3. 다음 실행 → `Login(guest_key)` → `TokenPair`
+   - 가입 · 로그인 응답 `world` = 표시 서버. `world.name` 있음 = `{name.text}{name.number}` (`백호1`), 없음 = `{group_code}-{number}` (`KR-3`, `group_code` = 클라 현지화 키). `name.number` (이름 안 서버 번호) ≠ `number` (그룹 안 번호)
 4. access 만료 (`TOKEN_EXPIRED`) → `Refresh`. 이전 refresh 는 30초 유예 후 무효. 세션 = 7일 미사용 또는 로그인 후 30일 경과 시 만료 → 재로그인
 5. 인증이 필요한 모든 RPC · `Refresh` = 세션 확인. 다른 기기 로그인 시 기존 기기 = `SESSION_REPLACED` (백그라운드 복귀 = `TOKEN_EXPIRED` → `Refresh` 에서 받음)
 6. 소셜 (예정): ID 토큰 요청 nonce = Google 은 `GetLoginNonce` 값 그대로, Apple 은 그 값의 SHA-256 hex. 미구현 동안 `AUTH_PROVIDER_UNAVAILABLE`

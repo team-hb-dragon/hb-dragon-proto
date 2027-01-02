@@ -35,6 +35,12 @@ message World {
   int32 world_id = 1;
   string group_code = 2;
   int32 number = 3;
+  WorldName name = 4;
+}
+
+message WorldName {
+  string text = 1;
+  int32 number = 2;
 }
 
 message PlayerPlacement {
